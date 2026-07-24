@@ -1,0 +1,78 @@
+==========================================================================
+SECTION 0 - IS THE DATA NORMAL?  (justifies every test choice that follows)
+==========================================================================
+n account-days          : 1,724
+mean daily PnL          :     5,900.05
+median daily PnL        :       702.56
+std dev                 :    32,614.38
+skewness                :         6.48   (0 = symmetric)
+excess kurtosis         :        95.20   (0 = normal tails)
+Shapiro-Wilk W=0.2946, p=8.837e-63
+  -> mean is 8.4x the median. Normality isn't close.
+     Everything below uses Kruskal-Wallis / Mann-Whitney, medians and
+     bootstrap CIs. A t-test would not be valid on this.
+
+==========================================================================
+SECTION 1 - DOES PERFORMANCE DIFFER BY SENTIMENT REGIME?
+==========================================================================
+    sentiment  account_days  trading_days    total_pnl  mean_pnl  median_pnl  ci_lo    ci_hi  win_rate  med_trade_size  long_bias
+ Extreme Fear           153            14 1,058,016.84  8,265.76      916.13 355.20 1,979.08      0.78          794.49       0.19
+         Fear           619            86 2,822,242.65  6,189.13      627.64 473.12   803.16      0.85          749.84       0.09
+      Neutral           366            63 1,279,539.25  4,569.78      442.51 362.93   644.76      0.83          770.99       0.02
+        Greed           647           197 2,410,703.51  5,184.31      757.10 572.38   886.57      0.83        1,176.64      -0.05
+Extreme Greed           513           112 2,601,184.33  6,585.28    1,038.83 758.15 1,360.99      0.87        1,128.09      -0.03
+
+Kruskal-Wallis H = 17.763, p = 1.373e-03, epsilon^2 = 0.0060
+  -> REJECT H0 that all 5 regimes share a distribution.
+
+Pairwise Mann-Whitney U (Holm-corrected for 10 comparisons):
+     group_a       group_b  cliffs_delta  magnitude  p_raw  p_holm  significant
+Extreme Fear          Fear        0.0592 negligible 0.3058  1.0000        False
+Extreme Fear       Neutral        0.0952 negligible 0.1228  0.8596        False
+Extreme Fear         Greed        0.0644 negligible 0.2639  1.0000        False
+Extreme Fear Extreme Greed       -0.0353 negligible 0.5481  1.0000        False
+        Fear       Neutral        0.0409 negligible 0.3507  1.0000        False
+        Fear         Greed       -0.0033 negligible 0.9304  1.0000        False
+        Fear Extreme Greed       -0.1198 negligible 0.0025  0.0204         True
+     Neutral         Greed       -0.0564 negligible 0.1968  1.0000        False
+     Neutral Extreme Greed       -0.1739      small 0.0001  0.0012         True
+       Greed Extreme Greed       -0.1249 negligible 0.0016  0.0142         True
+
+==========================================================================
+SECTION 2 - CONTINUOUS VIEW (uses the 0-100 index, not just the label)
+==========================================================================
+Spearman rho = +0.0649  p = 7.028e-03
+Kendall  tau = +0.0460  p = 4.624e-03
+  (Rank correlations rather than Pearson - no reason to assume the
+   relationship is linear, and Pearson doesn't survive tails like these.)
+
+==========================================================================
+SECTION 3 - BEHAVIOUR: WHAT DO TRADERS *DO* IN EACH REGIME?
+==========================================================================
+               med_trade_size_usd  med_opens_per_day  mean_long_bias  med_coins
+sentiment                                                                      
+Extreme Fear              794.485             27.000           0.185      2.000
+Fear                      749.835             16.000           0.087      1.000
+Neutral                   770.985             17.500           0.021      1.000
+Greed                   1,176.640             15.000          -0.050      1.000
+Extreme Greed           1,128.090             17.000          -0.026      1.000
+
+Kruskal-Wallis on trade size: H=6.30, p=1.778e-01 -> no difference across regimes
+
+Kruskal-Wallis on long bias: H=11.00, p=2.655e-02 -> differs across regimes
+
+==========================================================================
+SECTION 4 - IS IT ACTIONABLE?  (yesterday's sentiment -> today's PnL)
+==========================================================================
+Same-day sentiment is measured over the same price action that generated
+the PnL, so trading on it would be look-ahead. Testing yesterday's regime
+against today's outcome instead.
+prev_day_sentiment   n  median_pnl  ci_lo    ci_hi  mean_pnl
+      Extreme Fear 123      680.25 373.76 1,584.25  8,241.45
+              Fear 471      497.60 330.17   644.76  6,663.14
+           Neutral 267      705.70 419.60 1,108.28  3,521.49
+             Greed 462      648.49 527.37   822.35  5,238.97
+     Extreme Greed 400    1,043.71 842.97 1,378.04  6,645.90
+
+Kruskal-Wallis on lagged signal: H=20.98, p=3.202e-04
+  -> lagged sentiment IS associated with next-day PnL

@@ -1,0 +1,13 @@
+# Intermediate parquet tables (23 MB) - regenerate with scripts/02_build_clean.py
+data_processed/
+
+# Rendered intermediate (ds_report.pdf is the deliverable)
+ds_report.html
+
+# Unrelated coursework - NOT part of this submission
+Assignment_1.ipynb
+Assignment 2.ipynb
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

@@ -1,0 +1,38 @@
+======================================================================
+TRADER ARCHETYPES (KMeans on per-account behavioural profile)
+======================================================================
+
+k selection by silhouette (capped at k=4, min cluster size 3):
+  k=2: silhouette=0.164  sizes=[18, 14]
+  k=3: silhouette=0.215  sizes=[16, 13, 3]
+  k=4: silhouette=0.224  sizes=[3, 13, 15, 1]  REJECTED (singleton cluster)
+  -> chose k=3 (silhouette=0.215)
+  Silhouette around 0.2 is weak separation - these are descriptive
+  groupings on 32 accounts, not validated segments.
+
+cluster profiles (medians):
+         med_daily_pnl  win_rate  med_size  med_opens  long_bias  bias_swing  coins  total_pnl  active_days  n_accounts
+cluster                                                                                                                
+0             2,675.20      0.81  1,070.03      57.25      -0.11        0.35   1.00 310,499.97        36.50          16
+1               935.05      0.89  1,015.13       8.00       0.54       -0.59   1.00  67,620.59        45.00          13
+2               253.37      0.85    374.48      22.00      -0.36        0.68   5.00 102,751.05       164.00           3
+
+======================================================================
+DRIVER ATTRIBUTION - what predicts a profitable account-day?
+======================================================================
+
+base rate (share of profitable account-days): 0.860
+5-fold CV ROC AUC: 0.627 (+/-0.054)   [0.5 = no skill]
+  -> modest but real discriminative skill, importances below are usable.
+
+held-out test AUC: 0.682
+permutation importance (drop in held-out AUC when feature is shuffled):
+        feature  importance     std
+closed_notional     0.07963 0.02287
+        n_opens     0.05970 0.01669
+ med_trade_size     0.05333 0.01231
+       fg_value     0.01993 0.01479
+        n_coins     0.01768 0.01285
+       n_closes     0.01284 0.01569
+      long_bias     0.01052 0.01246
+            dow     0.00523 0.00884
